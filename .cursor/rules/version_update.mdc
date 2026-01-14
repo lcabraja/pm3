@@ -1,0 +1,17 @@
+---
+description: Automatically update PM3 version in package.json on changes
+globs: ["src/**/*.ts"]
+---
+
+# Update PM3 Version
+
+When any changes are made to the PM3 source code in `src/`, the version in `package.json` must be updated.
+
+## Version Format
+The version follows the format `1.YYYYMMDD`.
+
+## Action
+1. Check the current date.
+2. If today is 2026-01-14, the version should be `1.20260114`.
+3. Update the `version` field in `package.json` to reflect the current date.
+

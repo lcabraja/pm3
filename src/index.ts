@@ -325,8 +325,25 @@ program
       process.exit(1);
     }
 
+    const packageJsonPath = resolve(import.meta.dir, '../package.json');
+    const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf-8'));
+    const currentVersion = packageJson.version;
+
     const cursorRulesDir = resolve(process.cwd(), '.cursor/rules');
     const cursorRulesFile = resolve(cursorRulesDir, 'pm3.mdc');
+
+    // Check if file exists and check version
+    if (existsSync(cursorRulesFile)) {
+      const existingContent = readFileSync(cursorRulesFile, 'utf-8');
+      const versionMatch = existingContent.match(/# PM3 Process Manager \(v([\d\.]+)\)/);
+      if (versionMatch && versionMatch[1]) {
+        const existingVersion = versionMatch[1];
+        if (existingVersion >= currentVersion) {
+          console.log(`${colors.yellow}Existing docs version (${existingVersion}) is up to date or newer than current version (${currentVersion}). Skipping.${colors.reset}`);
+          return;
+        }
+      }
+    }
 
     // Create .cursor/rules directory if it doesn't exist
     if (!existsSync(cursorRulesDir)) {
@@ -338,7 +355,7 @@ description: PM3 process manager configuration and usage
 globs: ["**/*.toml"]
 ---
 
-# PM3 Process Manager
+# PM3 Process Manager (v${currentVersion})
 
 PM3 is a PM2-like process manager with file watching and hot reload capabilities.
 
@@ -373,6 +390,7 @@ debounce = 500                                   # Milliseconds before restart
 | \`pm3 list\` | List all services with status |
 | \`pm3 logs <name> [-f]\` | View logs (\`-f\` to follow) |
 | \`pm3 delete <name>\` | Stop and remove a service |
+| \`pm3 docs cursor\` | Update/generate this documentation file |
 | \`pm3 status\` | Show daemon status |
 | \`pm3 kill\` | Stop daemon and all services |
 
@@ -395,7 +413,7 @@ When files matching the \`watch.include\` patterns change (excluding \`watch.exc
 `;
 
     await Bun.write(cursorRulesFile, rulesContent);
-    console.log(`${colors.green}✓ Created ${cursorRulesFile}${colors.reset}`);
+    console.log(`${colors.green}✓ Updated ${cursorRulesFile} to v${currentVersion}${colors.reset}`);
   });
 
 // Status command

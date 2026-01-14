@@ -1,6 +1,6 @@
 {
   "name": "@lcabraja/pm3",
-  "version": "1.0.0",
+  "version": "1.20260114",
   "description": "A PM2-like process manager with file watching and hot reload",
   "type": "module",
   "bin": {
