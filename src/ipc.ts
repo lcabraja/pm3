@@ -5,18 +5,27 @@ import { SOCKET_PATH, PM3_DIR } from './types';
 // IPC Client - used by CLI to talk to daemon
 export async function sendCommand(command: IPCCommand): Promise<IPCResponse> {
   return new Promise((resolve, reject) => {
-    const socket = Bun.connect({
+    let resolved = false;
+    
+    const socketPromise = Bun.connect({
       unix: SOCKET_PATH,
       socket: {
-        data(_socket, data) {
+        data(socket, data) {
+          if (resolved) return;
+          resolved = true;
           try {
             const response = JSON.parse(data.toString()) as IPCResponse;
+            socket.end();
             resolve(response);
           } catch {
+            socket.end();
             reject(new Error('Invalid response from daemon'));
           }
         },
-        error(_socket, error) {
+        error(socket, error) {
+          if (resolved) return;
+          resolved = true;
+          socket.end();
           reject(error);
         },
         close() {
@@ -26,13 +35,20 @@ export async function sendCommand(command: IPCCommand): Promise<IPCResponse> {
           socket.write(JSON.stringify(command));
         },
         connectError(_socket, error) {
+          if (resolved) return;
+          resolved = true;
           reject(new Error(`Cannot connect to daemon: ${error.message}`));
         },
       },
     });
 
     // Handle connection promise rejection
-    socket.catch(reject);
+    socketPromise.catch((err) => {
+      if (!resolved) {
+        resolved = true;
+        reject(err);
+      }
+    });
   });
 }
 

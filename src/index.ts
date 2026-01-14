@@ -32,14 +32,19 @@ async function ensureDaemon(): Promise<void> {
     Bun.spawnSync(['mkdir', '-p', PM3_DIR]);
   }
 
-  // Start daemon in background
+  // Start daemon in background using nohup to fully detach
   const daemonPath = resolve(import.meta.dir, 'daemon.ts');
+  const logPath = `${PM3_DIR}/daemon.log`;
   
-  Bun.spawn(['bun', 'run', daemonPath], {
+  // Use nohup + shell to fully detach the daemon process
+  const proc = Bun.spawn(['sh', '-c', `nohup bun run "${daemonPath}" > "${logPath}" 2>&1 &`], {
     stdout: 'ignore',
     stderr: 'ignore',
     stdin: 'ignore',
   });
+  
+  // Wait for shell to finish (it just starts the background process and exits)
+  await proc.exited;
 
   // Wait for daemon to be ready
   for (let i = 0; i < 30; i++) {
