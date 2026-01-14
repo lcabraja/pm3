@@ -1,4 +1,4 @@
-import { resolve } from 'path';
+import { resolve, dirname } from 'path';
 import { existsSync, openSync, closeSync } from 'fs';
 import type { ServiceConfig, ServiceState } from './types';
 import { LOGS_DIR, PM3_DIR } from './types';
@@ -29,7 +29,8 @@ export function spawnService(
 ): { proc: ReturnType<typeof Bun.spawn>; state: ServiceState } {
   ensureLogsDir();
 
-  const cwd = resolve(config.service.cwd || '.');
+  const configDir = dirname(resolve(configPath));
+  const cwd = resolve(configDir, config.service.cwd || '.');
   const [cmd, ...args] = config.service.command.split(/\s+/);
 
   if (!cmd) {
