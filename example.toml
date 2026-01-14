@@ -1,0 +1,14 @@
+[service]
+name = "myapp"
+command = "node server.js"
+cwd = "./app"
+# user = "www-data"  # Optional: run as different user (requires sudo)
+
+[service.env]
+NODE_ENV = "production"
+PORT = "3000"
+
+[watch]
+include = ["src/**/*.ts", "src/**/*.js", "config/**/*.json"]
+exclude = ["node_modules/**", ".git/**", "**/*.log", "dist/**"]
+debounce = 500

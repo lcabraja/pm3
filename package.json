@@ -1,0 +1,39 @@
+{
+  "name": "@lcabraja/pm3",
+  "version": "1.0.0",
+  "description": "A PM2-like process manager with file watching and hot reload",
+  "type": "module",
+  "bin": {
+    "pm3": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "keywords": [
+    "process-manager",
+    "pm2",
+    "daemon",
+    "hot-reload",
+    "file-watcher"
+  ],
+  "author": "lcabraja",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lcabraja/pm3"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
+  },
+  "dependencies": {
+    "@iarna/toml": "^2.2.5",
+    "chokidar": "^3.6.0",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
