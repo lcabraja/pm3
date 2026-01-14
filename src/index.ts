@@ -310,6 +310,89 @@ program
     }
   });
 
+// Docs command
+program
+  .command('docs <type>')
+  .description('Generate documentation/rules for editors')
+  .action(async (type: string) => {
+    if (type !== 'cursor') {
+      console.error(`${colors.red}Unknown docs type: ${type}. Available: cursor${colors.reset}`);
+      process.exit(1);
+    }
+
+    const cursorRulesDir = resolve(process.cwd(), '.cursor/rules');
+    const cursorRulesFile = resolve(cursorRulesDir, 'pm3.mdc');
+
+    // Create .cursor/rules directory if it doesn't exist
+    if (!existsSync(cursorRulesDir)) {
+      Bun.spawnSync(['mkdir', '-p', cursorRulesDir]);
+    }
+
+    const rulesContent = `---
+description: PM3 process manager configuration and usage
+globs: ["**/*.toml"]
+---
+
+# PM3 Process Manager
+
+PM3 is a PM2-like process manager with file watching and hot reload capabilities.
+
+## TOML Configuration Format
+
+Create a \`.toml\` file to define a service:
+
+\`\`\`toml
+[service]
+name = "myapp"           # Service name (optional, defaults to filename)
+command = "node app.js"  # Command to run
+cwd = "./app"            # Working directory (relative or absolute)
+user = "www-data"        # User to run as (optional, requires sudo)
+
+[service.env]
+NODE_ENV = "production"
+PORT = "3000"
+
+[watch]
+include = ["src/**/*.ts", "config/**/*.json"]  # Files to watch for changes
+exclude = ["node_modules/**", ".git/**"]        # Files to ignore
+debounce = 500                                   # Milliseconds before restart
+\`\`\`
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| \`pm3 start <config.toml>\` | Start a service from TOML config |
+| \`pm3 stop <name>\` | Stop a running service |
+| \`pm3 restart <name>\` | Restart a service |
+| \`pm3 list\` | List all services with status |
+| \`pm3 logs <name> [-f]\` | View logs (\`-f\` to follow) |
+| \`pm3 delete <name>\` | Stop and remove a service |
+| \`pm3 status\` | Show daemon status |
+| \`pm3 kill\` | Stop daemon and all services |
+
+## File Locations
+
+- Daemon socket: \`~/.pm3/pm3.sock\`
+- State file: \`~/.pm3/state.json\`
+- Logs: \`~/.pm3/logs/{service-name}.log\`
+
+## Hot Reload
+
+When files matching the \`watch.include\` patterns change (excluding \`watch.exclude\`), PM3 automatically restarts the service after the debounce period.
+
+## Tips
+
+- The service name defaults to the TOML filename (e.g., \`api.toml\` → service name \`api\`)
+- Use \`pm3 logs <name> -f\` to follow logs in real-time
+- All managed processes are visible in \`ps -a\`
+- The daemon auto-starts on first \`pm3 start\` command
+`;
+
+    await Bun.write(cursorRulesFile, rulesContent);
+    console.log(`${colors.green}✓ Created ${cursorRulesFile}${colors.reset}`);
+  });
+
 // Status command
 program
   .command('status')
